@@ -177,6 +177,11 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Wor
             var workOrderNo = _mesOrderOP.OrderNo;
             var testTime = tb_LineSummary.RecordTime.ToString("yyyy-MM-dd HH:mm:ss");
             var re = new List<MesDataAcquisitionUploadItemDTO>();
+            var ngstr = tb_LineSummary.NgCodeB;
+            if (tb_LineSummary.NgCodeB != "0")
+            {
+                ngstr = $"B-{tb_LineSummary.NgCodeB}";
+            }
             foreach (var item in _items61)
             {
                 var val =
@@ -201,7 +206,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Wor
                         WorkOrderNo = workOrderNo,
                         TestValue = val,
                         TestTime = testTime,
-                        Remark = testResult,
+                        Remark = ngstr,
                     }
                 );
             }
