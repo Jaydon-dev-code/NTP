@@ -515,6 +515,11 @@
                                             IsReadOnly="True" />
                                         <DataGridTextColumn
                                             MinWidth="100"
+                                            Binding="{Binding VibCrackTime, StringFormat='yyyy-MM-dd HH:mm:ss'}"
+                                            Header="振动时间"
+                                            IsReadOnly="True" />
+                                        <DataGridTextColumn
+                                            MinWidth="100"
                                             Binding="{Binding ABSPressDownResult}"
                                             Header="ABS压紧结果"
                                             IsReadOnly="True" />
