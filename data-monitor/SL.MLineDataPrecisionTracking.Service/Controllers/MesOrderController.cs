@@ -49,13 +49,15 @@ namespace SL.MLineDataPrecisionTracking.Service.Controllers
         }
 
         /// <summary>
-        /// 查询工单列表（客户端订单展示）
+        /// 分页查询工单列表（工单号模糊 + 创建时间范围）
         /// </summary>
         [HttpPost]
         [Route("query")]
-        public async Task<ApiResult<System.Collections.Generic.List<Tb_MesOrder>>> Query()
+        public async Task<ApiResult<MesOrderQueryResponseDto>> Query(
+            [FromBody] MesOrderQueryRequestDto request
+        )
         {
-            return await _mesOrderOP.Query();
+            return await _mesOrderOP.Query(request ?? new MesOrderQueryRequestDto());
         }
 
         /// <summary>

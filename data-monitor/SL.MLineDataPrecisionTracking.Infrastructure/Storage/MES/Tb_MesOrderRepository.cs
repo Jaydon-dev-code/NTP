@@ -1,6 +1,7 @@
 using SL.MLineDataPrecisionTracking.Models.Entities.Mes;
 using SL.MLineDataPrecisionTracking.Models.Enum;
 using SqlSugar;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -32,6 +33,61 @@ namespace SL.MLineDataPrecisionTracking.Infrastructure.Storage
                 .Queryable<Tb_MesOrder>()
                 .OrderBy(x => x.CreateTime, OrderByType.Desc)
                 .ToListAsync();
+        }
+
+        /// <summary>
+        /// 分页查询工单：工单号模糊 + 创建时间范围（可选），按创建时间倒序
+        /// </summary>
+        public async Task<(List<Tb_MesOrder> List, int TotalCount, int TotalPage)> GetPageAsync(
+            string workOrderNo,
+            DateTime? startTime,
+            DateTime? endTime,
+            int pageNumber,
+            int pageSize
+        )
+        {
+            if (pageNumber < 1)
+            {
+                pageNumber = 1;
+            }
+            if (pageSize < 1)
+            {
+                pageSize = 20;
+            }
+
+            RefAsync<int> totalCountRef = 0;
+            RefAsync<int> totalPageRef = 0;
+
+            var query = _db.Queryable<Tb_MesOrder>();
+
+            if (!string.IsNullOrWhiteSpace(workOrderNo))
+            {
+                var keyword = workOrderNo.Trim();
+                query = query.Where(x => x.WorkOrderNo.Contains(keyword));
+            }
+
+            if (startTime.HasValue)
+            {
+                var start = startTime.Value;
+                query = query.Where(x => x.CreateTime >= start);
+            }
+
+            if (endTime.HasValue)
+            {
+                var end = endTime.Value;
+                // 日期选择器只给到 00:00:00，按结束当天整天包含
+                if (end.TimeOfDay == TimeSpan.Zero)
+                {
+                    end = end.Date.AddDays(1).AddTicks(-1);
+                }
+                query = query.Where(x => x.CreateTime <= end);
+            }
+
+            var list = await query
+                .OrderBy(x => x.CreateTime, OrderByType.Desc)
+                .ToPageListAsync(pageNumber, pageSize, totalCountRef, totalPageRef);
+
+            return (list, totalCountRef.Value, totalPageRef.Value);
         }
 
         /// <summary>

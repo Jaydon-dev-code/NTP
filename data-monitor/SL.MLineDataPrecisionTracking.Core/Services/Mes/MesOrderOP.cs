@@ -233,8 +233,19 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.Mes
 
             if (dto.Deleted)
             {
+                // 执行中工单禁止删除，需先改为待执行
+                if (exists.Status == MesOrderStatusEnum.Executing)
+                {
+                    return new ApiResult
+                    {
+                        Code = 500,
+                        IsSuccess = false,
+                        Message = "执行中工单不能删除，请先改为待执行",
+                    };
+                }
+
                 await _mesOrderRepository.DeleteByWorkOrderNoAsync(dto.WorkOrderNo);
-                // 删除的可能是执行中工单 → 刷新快照防止残留
+                // 删除后刷新快照（防御：即使状态已非执行中也统一刷新）
                 await RefreshExecutingSnapshotAsync();
             }
             else
@@ -251,12 +262,33 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.Mes
         }
 
         /// <summary>
-        /// 查询工单列表（纯查询，无副作用）
+        /// 分页查询工单列表（工单号模糊 + 创建时间范围，纯查询无副作用）
         /// </summary>
-        public async Task<ApiResult<List<Tb_MesOrder>>> Query()
+        public async Task<ApiResult<MesOrderQueryResponseDto>> Query(MesOrderQueryRequestDto request)
         {
-            var re = await _mesOrderRepository.GetListAsync();
-            return ApiResult<List<Tb_MesOrder>>.Success(re);
+            if (request == null)
+            {
+                request = new MesOrderQueryRequestDto();
+            }
+
+            if (request.StartTime.HasValue
+                && request.EndTime.HasValue
+                && request.StartTime.Value > request.EndTime.Value)
+            {
+                return ApiResult<MesOrderQueryResponseDto>.Fail("起始时间不能大于结束时间！");
+            }
+
+            var (list, totalCount, totalPage) = await _mesOrderRepository.GetPageAsync(
+                request.WorkOrderNo,
+                request.StartTime,
+                request.EndTime,
+                request.PageNumber,
+                request.PageSize
+            );
+
+            return ApiResult<MesOrderQueryResponseDto>.Success(
+                new MesOrderQueryResponseDto(list, totalCount, totalPage)
+            );
         }
 
         /// <summary>

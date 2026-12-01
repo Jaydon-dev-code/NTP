@@ -1,3 +1,4 @@
+using SL.MLineDataPrecisionTracking.Models.Entities.Mes;
 using SL.MLineDataPrecisionTracking.Models.Enum;
 using System;
 using System.Collections.Generic;
@@ -96,5 +97,55 @@ namespace SL.MLineDataPrecisionTracking.Models.Dtos.Mes
         /// 目标状态：0待执行 1执行中
         /// </summary>
         public int Status { get; set; }
+    }
+
+    /// <summary>
+    /// 工单分页查询请求（/order/query）
+    /// </summary>
+    public class MesOrderQueryRequestDto
+    {
+        /// <summary>
+        /// 工单号（模糊匹配，可空）
+        /// </summary>
+        public string WorkOrderNo { get; set; }
+
+        /// <summary>
+        /// 创建时间起（可空，含当天 00:00:00）
+        /// </summary>
+        public DateTime? StartTime { get; set; }
+
+        /// <summary>
+        /// 创建时间止（可空）
+        /// </summary>
+        public DateTime? EndTime { get; set; }
+
+        /// <summary>
+        /// 页码（从 1 开始）
+        /// </summary>
+        public int PageNumber { get; set; } = 1;
+
+        /// <summary>
+        /// 每页条数
+        /// </summary>
+        public int PageSize { get; set; } = 20;
+    }
+
+    /// <summary>
+    /// 工单分页查询响应
+    /// </summary>
+    public class MesOrderQueryResponseDto
+    {
+        public MesOrderQueryResponseDto(List<Tb_MesOrder> list, int totalCount, int totalPage)
+        {
+            List = list;
+            TotalCount = totalCount;
+            TotalPage = totalPage;
+        }
+
+        public List<Tb_MesOrder> List { get; set; }
+
+        public int TotalCount { get; set; }
+
+        public int TotalPage { get; set; }
     }
 }

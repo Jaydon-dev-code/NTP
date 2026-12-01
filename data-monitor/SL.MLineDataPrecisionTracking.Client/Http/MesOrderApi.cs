@@ -1,10 +1,7 @@
 using SL.MLineDataPrecisionTracking.Models.Domain;
 using SL.MLineDataPrecisionTracking.Models.Dtos.Mes;
-using SL.MLineDataPrecisionTracking.Models.Entities.Mes;
 using System;
-using System.Collections.Generic;
 using System.Configuration;
-using System.Net.Http;
 using System.Threading.Tasks;
 
 namespace SL.MLineDataPrecisionTracking.Client.Http
@@ -51,18 +48,46 @@ namespace SL.MLineDataPrecisionTracking.Client.Http
         }
 
         /// <summary>
-        /// 查询工单列表
+        /// 分页查询工单列表（工单号模糊 + 创建时间范围）
         /// </summary>
-        public async Task<ApiResult<List<Tb_MesOrder>>> QueryAsync()
+        public async Task<ApiResult<MesOrderQueryResponseDto>> QueryAsync(
+            MesOrderQueryRequestDto request
+        )
         {
             try
             {
-                return await PostAsync<List<Tb_MesOrder>>("query", null);
+                return await PostAsync<MesOrderQueryResponseDto>(
+                    "query",
+                    request ?? new MesOrderQueryRequestDto()
+                );
             }
             catch (System.Exception ex)
             {
                 Serilog.Log.Error($"MES查询工单失败: {ex.Message}");
-                return ApiResult<List<Tb_MesOrder>>.Fail(ex.Message);
+                return ApiResult<MesOrderQueryResponseDto>.Fail(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 删除工单（走 update 接口 Deleted=true）
+        /// </summary>
+        public async Task<ApiResult> DeleteAsync(string workOrderNo)
+        {
+            try
+            {
+                return await PostAsync(
+                    "update",
+                    new MesOrderUpdateDto
+                    {
+                        WorkOrderNo = workOrderNo,
+                        Deleted = true,
+                    }
+                );
+            }
+            catch (System.Exception ex)
+            {
+                Serilog.Log.Error($"MES删除工单失败: {ex.Message}");
+                return ApiResult.Fail(ex.Message);
             }
         }
 
