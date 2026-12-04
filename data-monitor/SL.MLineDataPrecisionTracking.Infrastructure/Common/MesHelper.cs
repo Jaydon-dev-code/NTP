@@ -14,5 +14,7 @@ namespace SL.MLineDataPrecisionTracking.Infrastructure.Common
         /// 租户id字段，6分厂的都传固定值：2089887246511734786
         /// </summary>
         public const long Factory6TenantId = 2089887246511734786;
+
+        public const string Factory6Code = "2301-010";
     }
 }

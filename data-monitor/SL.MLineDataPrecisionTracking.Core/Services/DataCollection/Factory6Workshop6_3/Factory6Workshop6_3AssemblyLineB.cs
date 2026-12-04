@@ -140,7 +140,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Wor
                 var buildValue = BuildMesUploadItems(tb_LineSummary);
                 if (buildValue?.Count > 0)
                 {
-                    await _mesApiOp.DataAcquisition(buildValue);
+                    await PushMes(buildValue);
                 }
             }
             catch (Exception ex)
@@ -150,7 +150,6 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Wor
                     _serviceName
                 );
             }
-
             return lineData;
         }
 
@@ -184,13 +183,16 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Wor
                         PlantCode = "63",
                         EquipCode = item.EquipCode,
                         RouteCode = item.RouteCode,
-                        SerialNo = tb_LineSummary.Result== ResultEnum.OK? serialNo : $"NG_63_B_{testTime}",
+                        SerialNo =
+                            tb_LineSummary.Result == ResultEnum.OK
+                                ? serialNo
+                                : $"NG_63_B_{testTime}",
                         TestResult = testResult,
                         TestCode = _fieldAttributeDic[item.Field].ColumnDescription,
                         WorkOrderNo = workOrderNo,
                         TestValue = val,
                         TestTime = testTime,
-                        Remark= ngstr
+                        Remark = ngstr,
                     }
                 );
             }

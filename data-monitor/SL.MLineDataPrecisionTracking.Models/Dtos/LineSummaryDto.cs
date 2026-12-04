@@ -379,7 +379,7 @@ namespace SL.MLineDataPrecisionTracking.Models.Dtos
         public string MagneticRingParallelDiff { get; set; }
 
         /// <summary>
-        /// 震动检测结果
+        /// 振动检测结果
         /// </summary>
         [Description("振动检测结果")]
         public string VibrationDetectionResults { get; set; }
@@ -419,6 +419,24 @@ namespace SL.MLineDataPrecisionTracking.Models.Dtos
         /// </summary>
         [Description("螺栓压装AVG")]
         public string BoltPressAssembleAVG { get; set; }
+
+        /// <summary>
+        /// 装配高
+        /// </summary>
+        [Description("装配高")]
+        public string HighAssembly { get; set; }
+
+        /// <summary>
+        /// 振动有效值
+        /// </summary>
+        [Description("振动有效值")]
+        public string VibrationRMS { get; set; }
+
+        /// <summary>
+        /// 振动峰值
+        /// </summary>
+        [Description("振动峰值")]
+        public string VibrationPeak { get; set; }
 
         private bool _isHave = true;
 

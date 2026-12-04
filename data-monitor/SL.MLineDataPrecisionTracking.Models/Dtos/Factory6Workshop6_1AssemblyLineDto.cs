@@ -151,7 +151,7 @@ namespace SL.MLineDataPrecisionTracking.Models.Dtos
         /// <summary>
         /// 磁性圈平行差平均值
         /// </summary>
-        [SugarColumn(ColumnDescription = "磁性圈平行差平均值", DefaultValue = " ")]
+        [Description("磁性圈平行差平均值")]
         public string MagneticRingParallelAVG { get; set; } = "";
 
         [Description("端跳值轴")]
@@ -200,10 +200,22 @@ namespace SL.MLineDataPrecisionTracking.Models.Dtos
         public string P_1600_M1400_ABSTOOTH { get; set; }
 
         /// <summary>
-        /// 震动检测结果
+        /// 振动检测结果
         /// </summary>
         [Description("振动检测结果")]
         public string VibrationDetectionResults { get; set; }
+
+        /// <summary>
+        /// 振动有效值
+        /// </summary>
+        [Description("振动有效值")]
+        public string VibrationRMS { get; set; }
+
+        /// <summary>
+        /// 振动有效值
+        /// </summary>
+        [Description("振动峰值")]
+        public string VibrationPeak { get; set; }
 
         /// <summary>
         /// 跳动检测值
@@ -223,6 +235,11 @@ namespace SL.MLineDataPrecisionTracking.Models.Dtos
         [Description("1150 GONO CHECK")]
         public string GONO_CHECK_1150 { get; set; }
 
+        /// <summary>
+        ///扭矩
+        /// </summary>
+        [Description("扭矩")]
+        public string Torou { get; set; }
         private bool _isHave = true;
 
         public bool IsHave

@@ -8,6 +8,7 @@ using SL.MLineDataPrecisionTracking.Infrastructure.Common;
 using SL.MLineDataPrecisionTracking.Infrastructure.Storage;
 using SL.MLineDataPrecisionTracking.Models.Domain;
 using SL.MLineDataPrecisionTracking.Models.Dtos.Mes;
+using SL.MLineDataPrecisionTracking.Models.Enum;
 using SqlSugar;
 
 namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Line2
@@ -216,6 +217,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
             .Select(c => c.TableName)
             .Distinct()
             .ToArray();
+        int _absValueNumber;
 
         private readonly ThirdPartyDb _thirdPartyDb;
         private readonly Tb_MesMeasureSourceRepository _sourceRepository;
@@ -236,6 +238,9 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
             _cursorRepository = cursorRepository;
             _mesApiOp = mesApiOp;
             _mesOrderOP = mesOrderOP;
+            _absValueNumber = QueryConfigs
+                .First(x => x.TableName == AbsMeasureRecord)
+                .Groups.First().ValueColumns.Length;
         }
 
         protected override async Task<Result> InitAsync()
@@ -294,6 +299,20 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
                 var result = SelectByConfig(cfg, startTime, out var maxTime);
                 if (maxTime > startTime && await PuseDateToMES(result))
                 {
+                    if (cfg.TableName == AbsMeasureRecord)
+                    {
+                        int insterNumber =
+                            result.Data.Count(x => x.TestResult == ResultEnum.OK.ToString())
+                            / _absValueNumber;
+                        if (insterNumber > 0)
+                        {
+                            await _mesApiOp.ProcessCompletion(
+                                _mesOrderOP.OrderNo,
+                                insterNumber,
+                                "62"
+                            );
+                        }
+                    }
                     await _cursorRepository.UpsertAsync(cfg.TableName, maxTime);
                     Serilog.Log.Information(
                         "[MES推送]【{_serverName}】表[{Table}]游标推进至 {Time}",
@@ -383,7 +402,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
                                 WorkOrderNo = _mesOrderOP.OrderNo,
                                 TestValue = val,
                                 TestTime = reTime,
-                                Remark=re
+                                Remark = re,
                             }
                         );
                     }

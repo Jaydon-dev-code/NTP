@@ -31,7 +31,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory4Wor
         /// 下发序列码给plc的点位
         /// </summary>
         protected DevPlcPointDto _issueSancInfoPoint;
-        protected override string _serviceName => "四分厂4-10-震动";
+        protected override string _serviceName => "四分厂4-10-振动";
 
         Tb_Factory4Workshop4_10Line_VibRepository _vibRepository;
         Mc1ECommunication _mc1ECommunication;
@@ -61,11 +61,11 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory4Wor
 
         protected override async Task<Result> IntiSetting()
         {
-            _issueSancInfoPoint = _linePlcInfo.First(x => x.PointName == "下发震动SN");
+            _issueSancInfoPoint = _linePlcInfo.First(x => x.PointName == "下发振动SN");
             _issueSancInfoPoint.Value = new List<object>() { "" };
-            _vibOK = _linePlcInfo.First(x => x.PointName == "震动OK");
-            _vibNG = _linePlcInfo.First(x => x.PointName == "震动NG");
-            _vibSN = _linePlcInfo.First(x => x.PointName == "震动SN");
+            _vibOK = _linePlcInfo.First(x => x.PointName == "振动OK");
+            _vibNG = _linePlcInfo.First(x => x.PointName == "振动NG");
+            _vibSN = _linePlcInfo.First(x => x.PointName == "振动SN");
             _vibResultPlcInfo = new List<DevPlcPointDto>() { _vibOK, _vibNG };
             Task.Run(() => ScanSocket());
 

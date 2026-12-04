@@ -220,9 +220,27 @@ namespace SL.MLineDataPrecisionTracking.Models.Entities
         public string MagneticRingParallelDiff { get; set; }
 
         /// <summary>
-        /// 震动检测结果
+        /// 振动检测结果
         /// </summary>
         [SugarColumn(ColumnDescription = "振动检测结果", DefaultValue = " ")]
         public string VibrationDetectionResults { get; set; }
+
+        /// <summary>
+        /// 振动峰值
+        /// </summary>
+        [SugarColumn(ColumnDescription = "振动峰值", DefaultValue = " ")]
+        public string VibrationPeak { get; set; }
+
+        /// <summary>
+        /// 振动有效值
+        /// </summary>
+        [SugarColumn(ColumnDescription = "振动有效值", DefaultValue = " ")]
+        public string VibrationRMS { get; set; }
+
+        /// <summary>
+        /// 装配高
+        /// </summary>
+        [SugarColumn(ColumnDescription = "装配高", DefaultValue = " ")]
+        public string HighAssembly { get; set; }
     }
 }

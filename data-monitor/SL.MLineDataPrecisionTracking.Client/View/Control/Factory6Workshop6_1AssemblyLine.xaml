@@ -447,6 +447,12 @@
                                         IsReadOnly="True" />
                                     <DataGridTextColumn
                                         MinWidth="110"
+                                        Binding="{Binding Torou}"
+                                        Header="扭矩"
+                                        IsReadOnly="True" />
+
+                                    <DataGridTextColumn
+                                        MinWidth="110"
                                         Binding="{Binding P_1600_M1400_ABSSINGLE_MAX}"
                                         Header="1600 P/M1400=ABSSINGLE MAX"
                                         IsReadOnly="True" />
@@ -469,6 +475,16 @@
                                         MinWidth="110"
                                         Binding="{Binding VibrationDetectionResults}"
                                         Header="振动检测结果"
+                                        IsReadOnly="True" />
+                                    <DataGridTextColumn
+                                        MinWidth="110"
+                                        Binding="{Binding VibrationRMS}"
+                                        Header="振动有效值"
+                                        IsReadOnly="True" />
+                                    <DataGridTextColumn
+                                        MinWidth="110"
+                                        Binding="{Binding VibrationPeak}"
+                                        Header="振动峰值"
                                         IsReadOnly="True" />
                                     <DataGridTextColumn
                                         MinWidth="110"
@@ -603,7 +619,5 @@
                 </WrapPanel>
             </Grid>
         </TabItem>
-
     </TabControl>
-
 </UserControl>

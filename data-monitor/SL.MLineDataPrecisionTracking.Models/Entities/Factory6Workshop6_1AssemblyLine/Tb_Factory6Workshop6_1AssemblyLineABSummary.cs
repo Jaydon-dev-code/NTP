@@ -276,7 +276,7 @@ namespace SL.MLineDataPrecisionTracking.Models.Entities.Factory6Workshop6_1Assem
         public string P_1600_M1400_ABSTOOTH { get; set; } = "";
 
         /// <summary>
-        /// 震动检测结果
+        /// 振动检测结果
         /// </summary>
         [SugarColumn(ColumnDescription = "振动检测结果", DefaultValue = " ")]
         public string VibrationDetectionResults { get; set; } = "";
@@ -310,5 +310,23 @@ namespace SL.MLineDataPrecisionTracking.Models.Entities.Factory6Workshop6_1Assem
         /// </summary>
         [SugarColumn(ColumnDescription = "1150 GONO CHECK", DefaultValue = " ")]
         public string GONO_CHECK_1150 { get; set; } = "";
+
+        /// <summary>
+        ///扭矩
+        /// </summary>
+        [SugarColumn(ColumnDescription = "扭矩", DefaultValue = " ")]
+        public string Torou { get; set; } = "";
+
+        /// <summary>
+        /// 振动有效值
+        /// </summary>
+        [SugarColumn(ColumnDescription = "振动有效值", DefaultValue = " ")]
+        public string VibrationRMS { get; set; } = "";
+
+        /// <summary>
+        /// 振动峰值
+        /// </summary>
+        [SugarColumn(ColumnDescription = "振动峰值", DefaultValue = " ")]
+        public string VibrationPeak { get; set; } = "";
     }
 }

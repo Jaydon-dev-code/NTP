@@ -295,6 +295,19 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Wor
             {
                 Serilog.Log.Warning("[数据交互]【{_serverName}】推送数据到mes失败", _serviceName);
             }
+            try
+            {
+                var dto= dtos.First();
+                if (dto.TestResult== ResultEnum.OK.ToString())
+                {
+                    await _mesApiOp.ProcessCompletion(dto.WorkOrderNo, 1,dto.PlantCode);
+                }
+             
+            }
+            catch (Exception ex)
+            {
+                Serilog.Log.Warning("[数据交互]【{_serverName}】推送OK数据到mes失败", _serviceName);
+            }
         }
 
         protected (string Field, string EquipCode, string RouteCode)[] _items61 =
@@ -424,6 +437,21 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Wor
                 "ZP33-14",
                 "ZC_XHJ_LFC1_LGZCJGX_OP47"
             ),
+            (
+                nameof(Tb_Factory6Workshop6_1AssemblyLineABSummary.Torou),
+                "ZP33-17",
+                "ZC_XHJ_LFC1_LGZCJGX_OP51"
+            ),
+            (
+                nameof(Tb_Factory6Workshop6_1AssemblyLineABSummary.VibrationRMS),
+                "ZP33-18",
+                "ZC_XHJ_LFC1_LGZCJGX_OP50"
+            ),
+            (
+                nameof(Tb_Factory6Workshop6_1AssemblyLineABSummary.VibrationPeak),
+                "ZP33-18",
+                "ZC_XHJ_LFC1_LGZCJGX_OP50"
+            ),
         };
 
         protected (string Field, string EquipCode, string RouteCode)[] _items63 =
@@ -529,6 +557,9 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Wor
             ),
             (nameof(Tb_LineSummary.RadialRunout), "ZP24-20", "ZC_XHJ_LFC3_LGZCJGX_OP44"),
             (nameof(Tb_LineSummary.EndRunout), "ZP24-20", "ZC_XHJ_LFC3_LGZCJGX_OP44"),
+            (nameof(Tb_LineSummary.HighAssembly), "ZP24-20", "ZC_XHJ_LFC3_LGZCJGX_OP44"),
+            (nameof(Tb_LineSummary.VibrationRMS), "ZP24-21", "ZC XHJ LFC3 LGZCJGX OP45"),
+            (nameof(Tb_LineSummary.VibrationPeak), "ZP24-21", "ZC XHJ LFC3 LGZCJGX OP45"),
         };
     }
 }
