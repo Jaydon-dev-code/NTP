@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
 using System.Threading.Tasks;
+using NPOI.OpenXmlFormats.Wordprocessing;
 using SL.MLineDataPrecisionTracking.Core.Services.Mes;
 using SL.MLineDataPrecisionTracking.Infrastructure.Common;
 using SL.MLineDataPrecisionTracking.Infrastructure.Storage;
@@ -21,22 +22,23 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
     /// </summary>
     public class Factory6Line2MeasurePushService : DataCollectionServiceAbstract
     {
+        protected virtual string _lineNumber { get; }
         protected override string _serviceName => "6分厂2号线测量数据推送";
 
         /// <summary>三方表名（同时作为游标键）</summary>
-        private const string AbsMeasureRecord = "ABS测量记录";
-        private const string RunoutMeasureRecord = "跳动测量记录";
-        private const string PressFitMeasureRecord = "压装测量记录";
-        private const string ClearanceMeasureRecord = "游隙测量记录";
-        private const string GreaseInjectionMeasureRecord = "注脂测量记录";
-        private const string FlangeSortMeasureRecord = "法兰盘分选测量记录";
-        private const string AssemblyMeasureRecord = "合套测量记录";
+        const string AbsMeasureRecord = "ABS测量记录";
+        const string RunoutMeasureRecord = "跳动测量记录";
+        const string PressFitMeasureRecord = "压装测量记录";
+        const string ClearanceMeasureRecord = "游隙测量记录";
+        const string GreaseInjectionMeasureRecord = "注脂测量记录";
+        const string FlangeSortMeasureRecord = "法兰盘分选测量记录";
+        const string AssemblyMeasureRecord = "合套测量记录";
 
         /// <summary>
         /// 一个 RouteCode/EquipCode 分组：结果列 + 若干测量值列
         /// （op → RouteCode，zp → EquipCode）
         /// </summary>
-        private class ColumnGroup
+        protected class ColumnGroup
         {
             public string RouteCode;
             public string EquipCode;
@@ -49,7 +51,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
         /// 不同表存在同名列（如"测量值"）但语义不同时，用 Description 区分；
         /// Description 为空时回退用列名。
         /// </summary>
-        private class ValueColumn
+        protected class ValueColumn
         {
             /// <summary>三方表实际列名</summary>
             public string Column;
@@ -70,7 +72,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
         /// <summary>
         /// 单张表的查询配置（同表多组只查一次）
         /// </summary>
-        private class TableQuery
+        protected class TableQuery
         {
             public string TableName;
             public ColumnGroup[] Groups;
@@ -80,143 +82,13 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
         /// <summary>
         /// 全部表的查询配置（来源：新建文本文档 (4).txt + ABS，同表名已合并）
         /// </summary>
-        static readonly TableQuery[] QueryConfigs = new[]
-        {
-            // ABS 测量记录（测量时间列可空，WHERE 条件自动排除 NULL 行）
-            new TableQuery
-            {
-                TableName = AbsMeasureRecord,
-                Groups = new[]
-                {
-                    new ColumnGroup
-                    {
-                        RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP46",
-                        EquipCode = "ZP32-17",
-                        ResultColumn = "测量结果",
-                        ValueColumns = new[]
-                        {
-                            new ValueColumn("齿数", "ABS齿数"),
-                            new ValueColumn("工作气隙", "ABS工作气隙"),
-                            new ValueColumn("Rising_TPD", "ABS_Rising_TPD"),
-                            new ValueColumn("Failing_TPD", "ABS_Failing_TPD"),
-                        },
-                    },
-                },
-            },
-            // 跳动测量记录：端跳组(1行) + 深度组(3行) 合并为一次查询
-            new TableQuery
-            {
-                TableName = RunoutMeasureRecord,
-                Groups = new[]
-                {
-                    new ColumnGroup
-                    {
-                        RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP44",
-                        EquipCode = "ZP32-15",
-                        ResultColumn = "分项结果_端跳",
-                        ValueColumns = new[]
-                        {
-                            new ValueColumn("端跳值1", "跳动端跳值1"),
-                            new ValueColumn("端跳值2", "跳动端跳值2"),
-                        },
-                    },
-                    new ColumnGroup
-                    {
-                        RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP38",
-                        EquipCode = "ZP32-12",
-                        ResultColumn = "辅助_深度结果",
-                        ValueColumns = new[] { new ValueColumn("压装深度", "压装组合磁性密封圈") },
-                    },
-                },
-            },
-            new TableQuery
-            {
-                TableName = PressFitMeasureRecord,
-                Groups = new[]
-                {
-                    new ColumnGroup
-                    {
-                        RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP43",
-                        EquipCode = "ZP32-14",
-                        ResultColumn = "测量结果",
-                        ValueColumns = new[] { new ValueColumn("测量值", "螺栓压装") },
-                    },
-                },
-            },
-            new TableQuery
-            {
-                TableName = ClearanceMeasureRecord,
-                Groups = new[]
-                {
-                    new ColumnGroup
-                    {
-                        RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP36",
-                        EquipCode = "ZP32-10",
-                        ResultColumn = "测量结果",
-                        ValueColumns = new[] { new ValueColumn("游隙值", "负游隙检测") },
-                    },
-                },
-            },
-            new TableQuery
-            {
-                TableName = GreaseInjectionMeasureRecord,
-                Groups = new[]
-                {
-                    new ColumnGroup
-                    {
-                        RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP32",
-                        EquipCode = "ZP32-09",
-                        ResultColumn = "测量结果",
-                        ValueColumns = new[] { new ValueColumn("测量值", "B面注脂称重") },
-                    },
-                },
-            },
-            new TableQuery
-            {
-                TableName = FlangeSortMeasureRecord,
-                Groups = new[]
-                {
-                    new ColumnGroup
-                    {
-                        RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP30",
-                        EquipCode = "ZP32-02",
-                        ResultColumn = "测量结果",
-                        ValueColumns = new[] { new ValueColumn("测量值", "内法兰盘测量") },
-                    },
-                },
-            },
-            // 合套测量记录：外圈组(7行) + 内圈组(8行) 合并为一次查询
-            new TableQuery
-            {
-                TableName = AssemblyMeasureRecord,
-                Groups = new[]
-                {
-                    new ColumnGroup
-                    {
-                        RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP32",
-                        EquipCode = "ZP32-06",
-                        ResultColumn = "测量结果",
-                        ValueColumns = new[] { new ValueColumn("外圈测量值", "外法兰盘测量") },
-                    },
-                    new ColumnGroup
-                    {
-                        RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP35",
-                        EquipCode = "ZP32-08",
-                        ResultColumn = "测量结果",
-                        ValueColumns = new[] { new ValueColumn("内圈测量值", "内圈测量") },
-                    },
-                },
-            },
-        };
+        protected TableQuery[] QueryConfigs;
 
         /// <summary>
         /// 游标初始化的表清单（每张表在 MesPushCursor 中按表名独立保存游标）。
         /// 必须声明在 QueryConfigs 之后（静态字段按文本顺序初始化）。
         /// </summary>
-        static readonly string[] Tables = QueryConfigs
-            .Select(c => c.TableName)
-            .Distinct()
-            .ToArray();
+        readonly string[] Tables;
         int _absValueNumber;
 
         private readonly ThirdPartyDb _thirdPartyDb;
@@ -238,9 +110,13 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
             _cursorRepository = cursorRepository;
             _mesApiOp = mesApiOp;
             _mesOrderOP = mesOrderOP;
+            _lineNumber = "6-2";
+            InitQueryConfigs();
+            Tables = QueryConfigs.Select(c => c.TableName).Distinct().ToArray();
             _absValueNumber = QueryConfigs
                 .First(x => x.TableName == AbsMeasureRecord)
-                .Groups.First().ValueColumns.Length;
+                .Groups.First()
+                .ValueColumns.Length;
         }
 
         protected override async Task<Result> InitAsync()
@@ -294,7 +170,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
             foreach (var cfg in QueryConfigs)
             {
                 var cursor = await _cursorRepository.GetByKeyAsync(cfg.TableName);
-                var startTime = cursor?.LastMeasureTime ?? DateTime.Now;
+                var startTime = cursor?.LastMeasureTime ?? DateTime.Now- TimeSpan.FromDays(1);
 
                 var result = SelectByConfig(cfg, startTime, out var maxTime);
                 if (maxTime > startTime && await PuseDateToMES(result))
@@ -393,7 +269,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
                             new MesDataAcquisitionUploadItemDTO
                             {
                                 TenantId = MesHelper.Factory6TenantId,
-                                PlantCode = "62",
+                                PlantCode = _lineNumber,
                                 EquipCode = g.EquipCode,
                                 RouteCode = g.RouteCode,
                                 SerialNo = sn,
@@ -426,7 +302,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
                 }
                 catch (Exception ex)
                 {
-                    Serilog.Log.Warning($"【6-2】测量数据推送 异常：{ex.Message}");
+                    Serilog.Log.Warning($"测量数据推送 异常：{ex.Message}");
                 }
             }
             return false;
@@ -436,6 +312,141 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
         {
             // 推送已在 InteractAsync 中完成
             return Task.CompletedTask;
+        }
+
+        protected virtual void InitQueryConfigs()
+        {
+            QueryConfigs = new[]
+            {
+                // ABS 测量记录（测量时间列可空，WHERE 条件自动排除 NULL 行）
+                new TableQuery
+                {
+                    TableName = AbsMeasureRecord,
+                    Groups = new[]
+                    {
+                        new ColumnGroup
+                        {
+                            RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP46",
+                            EquipCode = "ZP32-17",
+                            ResultColumn = "测量结果",
+                            ValueColumns = new[]
+                            {
+                                new ValueColumn("齿数", "ABS齿数"),
+                                new ValueColumn("工作气隙", "ABS工作气隙"),
+                                new ValueColumn("Rising_TPD", "ABS_Rising_TPD"),
+                                new ValueColumn("Failing_TPD", "ABS_Failing_TPD"),
+                            },
+                        },
+                    },
+                },
+                // 跳动测量记录：端跳组(1行) + 深度组(3行) 合并为一次查询
+                new TableQuery
+                {
+                    TableName = RunoutMeasureRecord,
+                    Groups = new[]
+                    {
+                        new ColumnGroup
+                        {
+                            RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP44",
+                            EquipCode = "ZP32-15",
+                            ResultColumn = "分项结果_端跳",
+                            ValueColumns = new[]
+                            {
+                                new ValueColumn("端跳值1", "跳动端跳值1"),
+                                new ValueColumn("端跳值2", "跳动端跳值2"),
+                            },
+                        },
+                        new ColumnGroup
+                        {
+                            RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP38",
+                            EquipCode = "ZP32-12",
+                            ResultColumn = "辅助_深度结果",
+                            ValueColumns = new[]
+                            {
+                                new ValueColumn("压装深度", "压装组合磁性密封圈"),
+                            },
+                        },
+                    },
+                },
+                new TableQuery
+                {
+                    TableName = PressFitMeasureRecord,
+                    Groups = new[]
+                    {
+                        new ColumnGroup
+                        {
+                            RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP43",
+                            EquipCode = "ZP32-14",
+                            ResultColumn = "测量结果",
+                            ValueColumns = new[] { new ValueColumn("测量值", "螺栓压装") },
+                        },
+                    },
+                },
+                new TableQuery
+                {
+                    TableName = ClearanceMeasureRecord,
+                    Groups = new[]
+                    {
+                        new ColumnGroup
+                        {
+                            RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP36",
+                            EquipCode = "ZP32-10",
+                            ResultColumn = "测量结果",
+                            ValueColumns = new[] { new ValueColumn("游隙值", "负游隙检测") },
+                        },
+                    },
+                },
+                new TableQuery
+                {
+                    TableName = GreaseInjectionMeasureRecord,
+                    Groups = new[]
+                    {
+                        new ColumnGroup
+                        {
+                            RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP32",
+                            EquipCode = "ZP32-09",
+                            ResultColumn = "测量结果",
+                            ValueColumns = new[] { new ValueColumn("测量值", "B面注脂称重") },
+                        },
+                    },
+                },
+                new TableQuery
+                {
+                    TableName = FlangeSortMeasureRecord,
+                    Groups = new[]
+                    {
+                        new ColumnGroup
+                        {
+                            RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP30",
+                            EquipCode = "ZP32-02",
+                            ResultColumn = "测量结果",
+                            ValueColumns = new[] { new ValueColumn("测量值", "内法兰盘测量") },
+                        },
+                    },
+                },
+                // 合套测量记录：外圈组(7行) + 内圈组(8行) 合并为一次查询
+                new TableQuery
+                {
+                    TableName = AssemblyMeasureRecord,
+                    Groups = new[]
+                    {
+                        new ColumnGroup
+                        {
+                            RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP32",
+                            EquipCode = "ZP32-06",
+                            ResultColumn = "测量结果",
+                            ValueColumns = new[] { new ValueColumn("外圈测量值", "外法兰盘测量") },
+                        },
+                        new ColumnGroup
+                        {
+                            RouteCode = "ZC_XHJ_LFC_LGZCJGX_OP35",
+                            EquipCode = "ZP32-08",
+                            ResultColumn = "测量结果",
+                            ValueColumns = new[] { new ValueColumn("内圈测量值", "内圈测量") },
+                        },
+                    },
+                },
+            };
         }
     }
 }

@@ -23,11 +23,21 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.Mes
             List<MesDataAcquisitionUploadItemDTO> mesDataAcquisitionUploads
         )
         {
-            var re = await PostOtherAsync<MesResponse>(
-                "tracing/data_acquisition/upload",
-                mesDataAcquisitionUploads
-            );
-            return re.IsSuccess ? re.Data.Data.Success : re.IsSuccess;
+            var batchSize = 100;
+            for (int i = 0; i < mesDataAcquisitionUploads.Count; i += batchSize)
+            {
+                var batch = mesDataAcquisitionUploads.Skip(i).Take(batchSize).ToList();
+                var re = await PostOtherAsync<MesResponse>(
+                    "tracing/data_acquisition/upload",
+                    batch
+                );
+                if (re.IsSuccess is false)
+                {
+                    return re.IsSuccess;
+                }
+            }
+
+            return true;
         }
 
         public async Task<bool> ProcessCompletion(string orderNo, int okQty, string dataSoure)
@@ -56,7 +66,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.Mes
                 dataSoure,
                 reMsg
             );
-            return re.IsSuccess ? re.Data.Code==200 : re.IsSuccess;
+            return re.IsSuccess ? re.Data.Code == 200 : re.IsSuccess;
         }
     }
 }

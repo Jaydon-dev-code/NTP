@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows.Controls;
 using Autofac;
 using SL.MLineDataPrecisionTracking.Client.ViewModel.Control;
@@ -11,8 +12,12 @@ namespace SL.MLineDataPrecisionTracking.Client.View.Mes
     {
         public MesOrderList()
         {
-            DataContext = App.Container.Resolve<MesOrderListViewModel>();
             InitializeComponent();
+            // 判断是否是设计器模式，设计时跳过DI解析
+            if (!DesignerProperties.GetIsInDesignMode(this))
+            {
+                DataContext = App.Container.Resolve<MesOrderListViewModel>();
+            }
         }
 
         /// <summary>

@@ -145,8 +145,14 @@
     <Compile Include="View\Control\Factory6Line2AlertWindow.xaml.cs">
       <DependentUpon>Factory6Line2AlertWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="View\Control\Factory6Line4.xaml.cs">
+      <DependentUpon>Factory6Line4.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\Control\Factory6Workshop6_1AssemblyLine.xaml.cs">
       <DependentUpon>Factory6Workshop6_1AssemblyLine.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\Control\Factory8Line1.xaml.cs">
+      <DependentUpon>Factory8Line1.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\Mes\MesOrderList.xaml.cs">
       <DependentUpon>MesOrderList.xaml</DependentUpon>
@@ -216,7 +222,15 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="View\Control\Factory6Line4.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="View\Control\Factory6Workshop6_1AssemblyLine.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="View\Control\Factory8Line1.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
