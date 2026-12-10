@@ -19,7 +19,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Wor
         const string InnerRingHeightMeasureRecord = "内圈高度测量记录";
         const string TorqueMeasureRecord = "扭矩测量记录";
         const string RunoutMeasureRecord = "跳动测量记录";
-        const string OuterRingMeasureRecord = "外圈测量记录";
+        const string OuterRingMeasureRecord = "外圈测量测量记录";
         const string PressFitMeasureRecord = "压装测量记录";
 
         public Factory6Line4MeasurePushService(
