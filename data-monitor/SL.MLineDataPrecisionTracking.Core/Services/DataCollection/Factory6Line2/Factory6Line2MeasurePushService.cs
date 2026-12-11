@@ -170,7 +170,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
             foreach (var cfg in QueryConfigs)
             {
                 var cursor = await _cursorRepository.GetByKeyAsync(cfg.TableName);
-                var startTime = cursor?.LastMeasureTime ?? DateTime.Now- TimeSpan.FromDays(1);
+                var startTime = cursor?.LastMeasureTime ?? DateTime.Now;
 
                 var result = SelectByConfig(cfg, startTime, out var maxTime);
                 if (maxTime > startTime && await PuseDateToMES(result))
@@ -188,7 +188,10 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
             return Result<object>.Success(null);
         }
 
-        protected virtual async Task PuseOkNumberToMes(TableQuery cfg, Result<List<MesDataAcquisitionUploadItemDTO>> result)
+        protected virtual async Task PuseOkNumberToMes(
+            TableQuery cfg,
+            Result<List<MesDataAcquisitionUploadItemDTO>> result
+        )
         {
             if (cfg.TableName == AbsMeasureRecord)
             {
@@ -197,11 +200,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
                     / _absValueNumber;
                 if (insterNumber > 0)
                 {
-                    await _mesApiOp.ProcessCompletion(
-                        _mesOrderOP.OrderNo,
-                        insterNumber,
-                        "62"
-                    );
+                    await _mesApiOp.ProcessCompletion(_mesOrderOP.OrderNo, insterNumber, "62");
                 }
             }
         }
