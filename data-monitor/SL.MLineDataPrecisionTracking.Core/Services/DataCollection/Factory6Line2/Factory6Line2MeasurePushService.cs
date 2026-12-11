@@ -175,20 +175,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
                 var result = SelectByConfig(cfg, startTime, out var maxTime);
                 if (maxTime > startTime && await PuseDateToMES(result))
                 {
-                    if (cfg.TableName == AbsMeasureRecord)
-                    {
-                        int insterNumber =
-                            result.Data.Count(x => x.TestResult == ResultEnum.OK.ToString())
-                            / _absValueNumber;
-                        if (insterNumber > 0)
-                        {
-                            await _mesApiOp.ProcessCompletion(
-                                _mesOrderOP.OrderNo,
-                                insterNumber,
-                                "62"
-                            );
-                        }
-                    }
+                    await PuseOkNumberToMes(cfg, result);
                     await _cursorRepository.UpsertAsync(cfg.TableName, maxTime);
                     Serilog.Log.Information(
                         "[MES推送]【{_serverName}】表[{Table}]游标推进至 {Time}",
@@ -199,6 +186,24 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
                 }
             }
             return Result<object>.Success(null);
+        }
+
+        protected virtual async Task PuseOkNumberToMes(TableQuery cfg, Result<List<MesDataAcquisitionUploadItemDTO>> result)
+        {
+            if (cfg.TableName == AbsMeasureRecord)
+            {
+                int insterNumber =
+                    result.Data.Count(x => x.TestResult == ResultEnum.OK.ToString())
+                    / _absValueNumber;
+                if (insterNumber > 0)
+                {
+                    await _mesApiOp.ProcessCompletion(
+                        _mesOrderOP.OrderNo,
+                        insterNumber,
+                        "62"
+                    );
+                }
+            }
         }
 
         /// <summary>

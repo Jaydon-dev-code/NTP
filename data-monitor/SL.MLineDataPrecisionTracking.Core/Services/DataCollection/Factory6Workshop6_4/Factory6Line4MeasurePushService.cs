@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Line2;
 using SL.MLineDataPrecisionTracking.Core.Services.Mes;
 using SL.MLineDataPrecisionTracking.Infrastructure.Storage;
+using SL.MLineDataPrecisionTracking.Models.Domain;
+using SL.MLineDataPrecisionTracking.Models.Dtos.Mes;
 
 namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Workshop6_4
 {
@@ -30,6 +32,11 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Wor
             MesOrderOP mesOrderOP
         )
             : base(thirdPartyDb, sourceRepository, cursorRepository, mesApiOp, mesOrderOP) { }
+
+        protected override Task PuseOkNumberToMes(TableQuery cfg, Result<List<MesDataAcquisitionUploadItemDTO>> result)
+        {
+            return Task.CompletedTask;
+        }
 
         protected override void InitQueryConfigs()
         {
