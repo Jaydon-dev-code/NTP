@@ -94,8 +94,8 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Lin
         private readonly ThirdPartyDb _thirdPartyDb;
         private readonly Tb_MesMeasureSourceRepository _sourceRepository;
         private readonly Tb_MesPushCursorRepository _cursorRepository;
-        MesApiOp _mesApiOp;
-        MesOrderOP _mesOrderOP;
+        protected MesApiOp _mesApiOp;
+        protected MesOrderOP _mesOrderOP;
 
         public Factory6Line2MeasurePushService(
             ThirdPartyDb thirdPartyDb,

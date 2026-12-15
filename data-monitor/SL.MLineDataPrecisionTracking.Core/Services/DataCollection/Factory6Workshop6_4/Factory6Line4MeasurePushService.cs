@@ -8,6 +8,7 @@ using SL.MLineDataPrecisionTracking.Core.Services.Mes;
 using SL.MLineDataPrecisionTracking.Infrastructure.Storage;
 using SL.MLineDataPrecisionTracking.Models.Domain;
 using SL.MLineDataPrecisionTracking.Models.Dtos.Mes;
+using SL.MLineDataPrecisionTracking.Models.Enum;
 
 namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Workshop6_4
 {
@@ -33,9 +34,19 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.Factory6Wor
         )
             : base(thirdPartyDb, sourceRepository, cursorRepository, mesApiOp, mesOrderOP) { }
 
-        protected override Task PuseOkNumberToMes(TableQuery cfg, Result<List<MesDataAcquisitionUploadItemDTO>> result)
+        protected override  async Task PuseOkNumberToMes(
+            TableQuery cfg,
+            Result<List<MesDataAcquisitionUploadItemDTO>> result
+        )
         {
-            return Task.CompletedTask;
+            if (cfg.TableName == TorqueMeasureRecord)
+            {
+                int insterNumber = result.Data.Count(x => x.TestResult == ResultEnum.OK.ToString());
+                if (insterNumber > 0)
+                {
+                    await _mesApiOp.ProcessCompletion(_mesOrderOP.OrderNo, insterNumber, "64");
+                }
+            }
         }
 
         protected override void InitQueryConfigs()
