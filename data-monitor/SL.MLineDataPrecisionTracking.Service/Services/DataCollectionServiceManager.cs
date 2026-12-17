@@ -54,7 +54,8 @@ namespace SL.MLineDataPrecisionTracking.Service.Services
                 var serviceName = service.ServiceName;
 
                 var dbStatus = _serviceStatusRepository.GetByServiceIdAsync(serviceId).Result;
-                var isEnabled = dbStatus?.IsEnabled ?? true;
+                // 新服务（库中无记录）默认禁用，需手动启用后才会启动
+                var isEnabled = dbStatus?.IsEnabled ?? false;
 
                 _services[serviceId] = new DataCollectionServiceInfo
                 {
