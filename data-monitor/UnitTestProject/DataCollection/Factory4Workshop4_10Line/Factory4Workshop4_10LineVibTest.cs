@@ -79,12 +79,12 @@ namespace UnitTestProject
                 tcp.Connect(scannerIp, port);
                 NetworkStream stream = tcp.GetStream();
 
-                var lineInfo = await InitPlcAddre("四分厂4-10-震动");
+                var lineInfo = await InitPlcAddre("四分厂4-10-振动");
 
-                var vibOK = lineInfo.First(x => x.PointName == "震动OK");
-                var vibNG = lineInfo.First(x => x.PointName == "震动NG");
-                var vibSN = lineInfo.First(x => x.PointName == "震动SN");
-                var vibIussicSN = lineInfo.First(x => x.PointName == "下发震动SN");
+                var vibOK = lineInfo.First(x => x.PointName == "振动OK");
+                var vibNG = lineInfo.First(x => x.PointName == "振动NG");
+                var vibSN = lineInfo.First(x => x.PointName == "振动SN");
+                var vibIussicSN = lineInfo.First(x => x.PointName == "下发振动SN");
                 Task.Run(async () =>
                 {
                     string lastSN = string.Empty;
