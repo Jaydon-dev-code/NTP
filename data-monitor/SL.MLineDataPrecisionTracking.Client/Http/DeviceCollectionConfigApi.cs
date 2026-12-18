@@ -1,12 +1,29 @@
 using System.IO;
 using System.Threading.Tasks;
 using SL.MLineDataPrecisionTracking.Models.Domain;
+using SL.MLineDataPrecisionTracking.Models.Entities;
 
 namespace SL.MLineDataPrecisionTracking.Client.Http
 {
     public class DeviceCollectionConfigApi : BaseHttpClient
     {
         protected override string _controllerName => "DeviceCollectionConfig";
+
+        /// <summary>
+        /// 获取数据采集路径配置
+        /// </summary>
+        public async Task<ApiResult<Tb_DataCollectionPathConfig>> GetPathConfigAsync(string serviceId)
+        {
+            return await PostAsync<Tb_DataCollectionPathConfig>("GetPathConfig", serviceId);
+        }
+
+        /// <summary>
+        /// 保存数据采集路径配置
+        /// </summary>
+        public async Task<ApiResult> SavePathConfigAsync(Tb_DataCollectionPathConfig config)
+        {
+            return await PostAsync("SavePathConfig", config);
+        }
 
         /// <summary>
         /// 导入PLC点位信息

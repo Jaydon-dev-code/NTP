@@ -119,6 +119,7 @@
     <Compile Include="Entities\Tb_Factory.cs" />
     <Compile Include="Entities\Tb_ProductionLine.cs" />
     <Compile Include="Entities\Tb_DeviceCollection.cs" />
+    <Compile Include="Entities\Tb_DataCollectionPathConfig.cs" />
     <Compile Include="Entities\Factory6Workshop6_1AssemblyLine\Tb_Factory6Workshop6_1AssemblyLineA.cs" />
     <Compile Include="Entities\Factory6Workshop6_1AssemblyLine\Tb_Factory6Workshop6_1AssemblyLineB.cs" />
     <Compile Include="Entities\Factory6Workshop6_3AssemblyLine\Tb_HeatTreatmentData.cs" />

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -10,17 +10,101 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using SL.MLineDataPrecisionTracking.Core.Services;
+using SL.MLineDataPrecisionTracking.Core.Services.DataCollection;
+using SL.MLineDataPrecisionTracking.Infrastructure.Storage;
 using SL.MLineDataPrecisionTracking.Models.Domain;
+using SL.MLineDataPrecisionTracking.Models.Entities;
 
 namespace SL.MLineDataPrecisionTracking.Service.Controllers
 {
     public class DeviceCollectionConfigController : ApiController
     {
         PlcAddressExcelImportService _plcImport;
+        Tb_DataCollectionPathConfigRepository _pathConfigRepository;
+        DataCollectionPathConfigCache _pathConfigCache;
 
-        public DeviceCollectionConfigController(PlcAddressExcelImportService plcImport)
+        public DeviceCollectionConfigController(
+            PlcAddressExcelImportService plcImport,
+            Tb_DataCollectionPathConfigRepository pathConfigRepository,
+            DataCollectionPathConfigCache pathConfigCache
+        )
         {
             _plcImport = plcImport;
+            _pathConfigRepository = pathConfigRepository;
+            _pathConfigCache = pathConfigCache;
+        }
+
+        /// <summary>
+        /// 获取数据采集路径配置（优先内存缓存，未初始化则读库）
+        /// </summary>
+        /// <param name="serviceId">服务ID</param>
+        /// <returns>路径配置</returns>
+        [HttpPost]
+        public async Task<ApiResult<Tb_DataCollectionPathConfig>> GetPathConfig(
+            [FromBody] string serviceId
+        )
+        {
+            if (string.IsNullOrWhiteSpace(serviceId))
+            {
+                return ApiResult<Tb_DataCollectionPathConfig>.Fail("serviceId不能为空");
+            }
+
+            // 内存优先：服务已启动时直接返回缓存
+            var cached = _pathConfigCache.Get(serviceId);
+            if (!string.IsNullOrWhiteSpace(cached))
+            {
+                return ApiResult<Tb_DataCollectionPathConfig>.Success(
+                    new Tb_DataCollectionPathConfig
+                    {
+                        ServiceId = serviceId,
+                        BasePath = cached,
+                        Remark = "来自内存缓存",
+                    }
+                );
+            }
+
+            var config = await _pathConfigRepository.GetByServiceIdAsync(serviceId);
+            if (config == null)
+            {
+                return ApiResult<Tb_DataCollectionPathConfig>.Success(
+                    new Tb_DataCollectionPathConfig { ServiceId = serviceId, BasePath = string.Empty },
+                    "尚未配置"
+                );
+            }
+            return ApiResult<Tb_DataCollectionPathConfig>.Success(config);
+        }
+
+        /// <summary>
+        /// 保存数据采集路径配置：写数据库并同步更新内存缓存
+        /// </summary>
+        /// <param name="config">路径配置</param>
+        /// <returns>操作结果</returns>
+        [HttpPost]
+        public async Task<ApiResult> SavePathConfig([FromBody] Tb_DataCollectionPathConfig config)
+        {
+            if (config == null || string.IsNullOrWhiteSpace(config.ServiceId))
+            {
+                return ApiResult.Fail("配置信息不完整");
+            }
+            if (string.IsNullOrWhiteSpace(config.BasePath))
+            {
+                return ApiResult.Fail("数据根目录不能为空");
+            }
+
+            if (string.IsNullOrWhiteSpace(config.LastOperator))
+            {
+                config.LastOperator = "Client";
+            }
+
+            var ok = await _pathConfigRepository.SaveAsync(config);
+            if (!ok)
+            {
+                return ApiResult.Fail("保存失败");
+            }
+
+            // 数据库写入成功后，同步修改内存
+            _pathConfigCache.Set(config.ServiceId, config.BasePath.Trim());
+            return ApiResult.Success("保存成功，内存缓存已同步更新");
         }
 
         /// <summary>

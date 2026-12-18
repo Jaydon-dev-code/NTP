@@ -84,6 +84,7 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Numerics" />
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Core" />
@@ -125,6 +126,7 @@
     <Compile Include="Middleware\HttpMiddleware.cs" />
     <Compile Include="Middleware\ViewMiddleware.cs" />
     <Compile Include="ViewModel\Control\DeviceCollectionConfigViewModel.cs" />
+    <Compile Include="ViewModel\Control\DalianVibrationPathConfigViewModel.cs" />
     <Compile Include="ViewModel\Control\Factory4Workshop4_10LineViewModel.cs" />
     <Compile Include="ViewModel\Control\Factory6Line2ViewModel.cs" />
     <Compile Include="ViewModel\Control\Factory6Workshop6_1AssemblyLineViewModel.cs" />
@@ -135,6 +137,9 @@
     <Compile Include="ViewModel\MainWindowViewModel.cs" />
     <Compile Include="View\Control\DeviceCollectionConfig.xaml.cs">
       <DependentUpon>DeviceCollectionConfig.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="View\Control\DalianVibrationPathConfig.xaml.cs">
+      <DependentUpon>DalianVibrationPathConfig.xaml</DependentUpon>
     </Compile>
     <Compile Include="View\Control\Factory4Workshop4_10Line.xaml.cs">
       <DependentUpon>Factory4Workshop4_10Line.xaml</DependentUpon>
@@ -207,6 +212,10 @@
   </ItemGroup>
   <ItemGroup>
     <Page Include="View\Control\DeviceCollectionConfig.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="View\Control\DalianVibrationPathConfig.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

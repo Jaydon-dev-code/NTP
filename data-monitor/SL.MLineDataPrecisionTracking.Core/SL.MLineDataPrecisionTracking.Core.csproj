@@ -63,6 +63,8 @@
     <Compile Include="Services\DataCollection\Factory6Line2\Factory6Line2MeasurePushService.cs" />
     <Compile Include="Services\DataCollection\Factory6Line2\Factory6Line2ModelCheckService.cs" />
     <Compile Include="Services\DataCollection\DataCollectionServiceAbstract.cs" />
+    <Compile Include="Services\DataCollection\DataCollectionPathConfigCache.cs" />
+    <Compile Include="Services\DataCollection\VibrationDataColletion\Dalian_Vibration.cs" />
     <Compile Include="Services\DataCollection\MqttWorkStatus\WorkModel\DeviceStationCollection.cs" />
     <Compile Include="Services\DataCollection\MqttWorkStatus\WorkModel\IStationCollection.cs" />
     <Compile Include="Services\DataCollection\MqttWorkStatus\StationCollectionManager.cs" />
