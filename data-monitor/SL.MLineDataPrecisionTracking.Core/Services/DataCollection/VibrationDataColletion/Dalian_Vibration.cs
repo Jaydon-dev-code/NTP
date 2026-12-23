@@ -1,13 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNet.SignalR.Hubs;
-using NPOI.HSSF.UserModel;
-using NPOI.SS.UserModel;
-using NPOI.XSSF.UserModel;
 using SL.MLineDataPrecisionTracking.Core.Hubs;
 using SL.MLineDataPrecisionTracking.Infrastructure.Expand;
 using SL.MLineDataPrecisionTracking.Infrastructure.PLCCommunication;
@@ -20,8 +15,8 @@ using SqlSugar.Extensions;
 namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.VibrationDataColletion
 {
     /// <summary>
-    /// 大连振动数据采集：读取客户端配置目录下当日 Excel 最后一个非空行的第6、7列
-    /// 目录结构：{BasePath}\{yyyy-MM}\{M-d}.xlsx（文件可能被其他软件持续写入）
+    /// 大连振动数据采集：直读 accd（Access）数据库 DATA 表最后一条数据的有效值、峰值
+    /// 「振动采集路径」配置存放 accd 数据库路径，连接串由固定字符串与该路径拼接
     /// 路径缓存：启动时从数据库加载一次，客户端保存时同步更新内存，运行期只读内存。
     /// </summary>
     public class Dalian_Vibration : DataCollectionServiceAbstract
@@ -114,8 +109,7 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.VibrationDa
             _vibReTmp = DataConvertExpand.BoolArrayToByte(
                 new bool[] { _vibOK.Value[0].ObjToBool(), _vibNG.Value[0].ObjToBool() }
             );
-            return Result.Success();
-            if (_vibReTmp != _vibRe)
+            if (_vibReTmp != _vibRe && _vibReTmp != 0)
             {
                 return Result.Success();
             }
@@ -127,82 +121,74 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.VibrationDa
 
         protected override async Task<Result<object>> InteractAsync()
         {
-            // 运行期只读内存缓存
-            var basePath = _pathConfigCache.Get(ServiceId);
-            if (string.IsNullOrWhiteSpace(basePath))
+            // 运行期只读内存缓存：此处存放 accd（Access）数据库路径
+            var dataPath = _pathConfigCache.Get(ServiceId);
+            if (string.IsNullOrWhiteSpace(dataPath))
             {
                 return Result<object>.Fail("路径未初始化，请先在客户端配置并启动服务");
             }
 
-            var filePath = BuildTodayFilePath(basePath);
-            if (!File.Exists(filePath))
+            var connectionString = BuildAccdConnectionString(dataPath);
+            if (string.IsNullOrWhiteSpace(connectionString))
             {
-                return Result<object>.Fail($"今日数据文件不存在: {filePath}");
+                return Result<object>.Fail(
+                    "accd数据库连接串未配置(BuildAccdConnectionString待实现)"
+                );
             }
 
             try
             {
-                using (
-                    var fs = new FileStream(
-                        filePath,
-                        FileMode.Open,
-                        FileAccess.Read,
-                        FileShare.ReadWrite | FileShare.Delete
-                    )
-                )
-                using (var sr = new StreamReader(fs, Encoding.GetEncoding("GBK")))
-                {
-                    List<string> lines = new List<string>();
-                    string line;
-                    while ((line = await sr.ReadLineAsync()) != null)
-                    {
-                        if (!string.IsNullOrWhiteSpace(line))
-                            lines.Add(line);
-                    }
-
-                    if (lines.Count <= 1)
-                    {
-                        return Result<object>.Fail("文件无有效数据行");
-                    }
-
-                    // 表头是第0行，最后一条数据是 lines.Last()
-                    string lastLine = lines.Last();
-                    // tab分割
-                    string[] cols = lastLine.Split('\t');
-
-                    // 第6、7列（业务：有效值、峰值，1-based：6、7 → 数组索引 5、6）
-                    if (cols.Length < 7)
-                    {
-                        return Result<object>.Fail("该行字段数量不足，缺少有效值或峰值");
-                    }
-                    string col6 = cols[5].Trim();
-                    string col7 = cols[6].Trim();
-
-                    if (string.IsNullOrEmpty(col6) || string.IsNullOrEmpty(col7))
-                    {
-                        return Result<object>.Fail("Excel文件有效值或峰值无效。");
-                    }
-
-                    return Result<object>.Success(
-                        new DalianVibrationReading
-                        {
-                            FilePath = filePath,
-                            RowIndex = lines.Count, // 表头+数据行，和原来RowNum含义对齐
-                            Col6 = col6,
-                            Col7 = col7,
-                            ReadTime = DateTime.Now,
-                        }
-                    );
-                }
-            }
-            catch (IOException ex)
-            {
-                return Result<object>.Fail($"读取文件失败(文件被占用): {ex.Message}");
+                var reading = await ReadAccdLastVibrationAsync(connectionString, dataPath);
+                return Result<object>.Success(reading);
             }
             catch (Exception ex)
             {
-                return Result<object>.Fail($"读取文件异常: {ex.Message}");
+                return Result<object>.Fail($"读取accd数据库异常: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// 拼接 accd（Access）数据库连接串：固定字符串 + _pathConfigCache 中的路径
+        /// </summary>
+        private string BuildAccdConnectionString(string dataPath)
+        {
+            // TODO: 固定字符串 + dataPath 拼接，待补充实现
+            return $"Provider=Microsoft.ACE.OLEDB.12.0;Data Source={dataPath}";
+        }
+
+        /// <summary>
+        /// 读取 DATA 表最后一条数据的有效值、峰值
+        /// </summary>
+        private async Task<DalianVibrationReading> ReadAccdLastVibrationAsync(
+            string connectionString,
+            string dataPath
+        )
+        {
+            var db = new SqlSugarScope(
+                new ConnectionConfig
+                {
+                    ConnectionString = connectionString,
+                    DbType = DbType.Access,
+                    IsAutoCloseConnection = true,
+                }
+            );
+
+            var rows = await db.Ado.SqlQueryAsync<DalianVibrationReading>(
+                "SELECT TOP 1 [有效值] AS Rms, [峰值] AS Peak FROM [DATA] ORDER BY [ID] DESC"
+            );
+            var row = rows?.FirstOrDefault();
+            if (row == null)
+            {
+                throw new InvalidOperationException("DATA表无数据");
+            }
+            if (string.IsNullOrWhiteSpace(row.Rms) || string.IsNullOrWhiteSpace(row.Peak))
+            {
+                throw new InvalidOperationException("DATA表有效值或峰值无效");
+            }
+
+            row.FilePath = dataPath;
+            row.ReadTime = DateTime.Now;
+            return row;
         }
 
         private async Task<Result<List<DevPlcPointDto>>> ReadPlcPoint()
@@ -250,14 +236,13 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.VibrationDa
             if (interact?.Data is DalianVibrationReading reading)
             {
                 Serilog.Log.Information(
-                    "[大连振动]读取成功 文件:{FilePath} 行:{RowIndex} 第6列:{Col6} 第7列:{Col7}",
+                    "[大连振动]读取成功 数据库:{DataPath} 有效值:{Rms} 峰值:{Peak}",
                     reading.FilePath,
-                    reading.RowIndex,
-                    reading.Col6,
-                    reading.Col7
+                    reading.Rms,
+                    reading.Peak
                 );
-                _vibrationRMS.Value = new List<object>() { double.Parse(reading.Col6) };
-                _vibrationPeak.Value = new List<object>() { double.Parse(reading.Col7) };
+                _vibrationRMS.Value = new List<object>() { double.Parse(reading.Rms) };
+                _vibrationPeak.Value = new List<object>() { double.Parse(reading.Peak) };
                 _mcpCommunication.Write(_vibrationRMS);
                 _mcpCommunication.Write(_vibrationPeak);
             }
@@ -271,71 +256,8 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.VibrationDa
             }
             _vibrationHeartbeat.Value = new List<object>() { _heartbeatValue };
             _mcpCommunication.Write(_vibrationHeartbeat);
+            _vibRe = _vibReTmp;
             return Task.CompletedTask;
-        }
-
-        /// <summary>
-        /// 按 {BasePath}\{yyyy-MM}\{M-d}.xlsx 组织当日文件路径
-        /// </summary>
-        public string BuildTodayFilePath(string basePath, DateTime? now = null)
-        {
-            var time = now ?? DateTime.Now;
-            var monthFolder = time.ToString("yyyy-MM");
-            var fileName = time.ToString("M-d") + ".xls";
-            return Path.Combine(basePath, monthFolder, fileName);
-        }
-
-        /// <summary>
-        /// 自底向上找最后一个非空白行
-        /// </summary>
-        private IRow FindLastNonBlankRow(ISheet sheet)
-        {
-            for (int i = sheet.LastRowNum; i >= 0; i--)
-            {
-                IRow row = sheet.GetRow(i);
-                if (row == null)
-                {
-                    continue;
-                }
-
-                for (int c = 0; c < row.LastCellNum; c++)
-                {
-                    ICell cell = row.GetCell(c);
-                    if (cell != null && !string.IsNullOrWhiteSpace(GetCellText(row, c)))
-                    {
-                        return row;
-                    }
-                }
-            }
-            return null;
-        }
-
-        private string GetCellText(IRow row, int columnIndex)
-        {
-            ICell cell = row.GetCell(columnIndex);
-            if (cell == null)
-            {
-                return string.Empty;
-            }
-
-            try
-            {
-                if (cell.CellType == CellType.Formula)
-                {
-                    var evaluator = cell
-                        .Sheet?.Workbook?.GetCreationHelper()
-                        ?.CreateFormulaEvaluator();
-                    if (evaluator != null)
-                    {
-                        return evaluator.Evaluate(cell)?.StringValue ?? string.Empty;
-                    }
-                }
-                return cell.ToString()?.Trim() ?? string.Empty;
-            }
-            catch
-            {
-                return cell.ToString()?.Trim() ?? string.Empty;
-            }
         }
     }
 
@@ -344,17 +266,14 @@ namespace SL.MLineDataPrecisionTracking.Core.Services.DataCollection.VibrationDa
     /// </summary>
     public class DalianVibrationReading
     {
-        /// <summary>本次读取的文件完整路径</summary>
+        /// <summary>本次读取的 accd 数据库路径</summary>
         public string FilePath { get; set; }
 
-        /// <summary>最后一个非空行号（1-based）</summary>
-        public int RowIndex { get; set; }
+        /// <summary>有效值</summary>
+        public string Rms { get; set; }
 
-        /// <summary>第6列内容</summary>
-        public string Col6 { get; set; }
-
-        /// <summary>第7列内容</summary>
-        public string Col7 { get; set; }
+        /// <summary>峰值</summary>
+        public string Peak { get; set; }
 
         /// <summary>读取时间</summary>
         public DateTime ReadTime { get; set; }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  单元测试必须以 64 位 testhost 运行：
+  本机仅注册了 64 位 Microsoft.ACE.OLEDB.16.0（Office/ACE x64），
+  32 位 testhost 加载不到该提供程序，Dalian_Vibration 等访问 accd 库的测试会报
+  “未在本地计算机上注册 Microsoft.ACE.OLEDB.16.0 提供程序”。
+-->
+<RunSettings>
+  <RunConfiguration>
+    <Platform>x64</Platform>
+  </RunConfiguration>
+</RunSettings>

@@ -9,17 +9,18 @@ using System.Threading.Tasks;
 namespace SL.MLineDataPrecisionTracking.Client.ViewModel.Control
 {
     /// <summary>
-    /// 振动采集路径配置 ViewModel：选择数据根目录并保存到数据库
-    /// 目录结构：{BasePath}\{yyyy-MM}\{M-d}.xlsx
+    /// 振动采集路径配置 ViewModel：选择 accd（Access）数据库文件并保存到数据库，
+    /// 保存成功后自动调用接口重启「大连振动」服务使配置生效
     /// </summary>
     public partial class DalianVibrationPathConfigViewModel : ObservableObject
     {
         /// <summary>
-        /// 与 Dalian_Vibration 服务类名一致
+        /// 与 Dalian_Vibration 服务类名一致（重启接口按此 ServiceId 定位服务）
         /// </summary>
         private const string ServiceId = "Dalian_Vibration";
 
         private readonly DeviceCollectionConfigApi _deviceCollectionConfigApi;
+        private readonly ServiceApi _serviceApi;
 
         private string _basePath;
         public string BasePath
@@ -35,7 +36,7 @@ namespace SL.MLineDataPrecisionTracking.Client.ViewModel.Control
         }
 
         /// <summary>
-        /// 当日文件路径预览
+        /// 已选数据库文件路径
         /// </summary>
         public string PreviewPath
         {
@@ -43,14 +44,9 @@ namespace SL.MLineDataPrecisionTracking.Client.ViewModel.Control
             {
                 if (string.IsNullOrWhiteSpace(BasePath))
                 {
-                    return "（选择目录后显示今日文件路径预览）";
+                    return "（选择数据库文件后显示文件路径）";
                 }
-                var now = DateTime.Now;
-                return Path.Combine(
-                    BasePath,
-                    now.ToString("yyyy-MM"),
-                    now.ToString("M-d") + ".xlsx"
-                );
+                return BasePath;
             }
         }
 
@@ -101,10 +97,12 @@ namespace SL.MLineDataPrecisionTracking.Client.ViewModel.Control
         }
 
         public DalianVibrationPathConfigViewModel(
-            DeviceCollectionConfigApi deviceCollectionConfigApi
+            DeviceCollectionConfigApi deviceCollectionConfigApi,
+            ServiceApi serviceApi
         )
         {
             _deviceCollectionConfigApi = deviceCollectionConfigApi;
+            _serviceApi = serviceApi;
         }
 
         async Task LoadAsync()
@@ -134,20 +132,20 @@ namespace SL.MLineDataPrecisionTracking.Client.ViewModel.Control
 
         void Browse()
         {
-            // .NET Framework WPF 无内置目录选择对话框，使用 WinForms FolderBrowserDialog
-            using (var dialog = new System.Windows.Forms.FolderBrowserDialog())
+            var dialog = new Microsoft.Win32.OpenFileDialog
             {
-                dialog.Description = "请选择振动数据Excel所在根目录（其下包含 yyyy-MM 年月文件夹）";
-                dialog.ShowNewFolderButton = false;
-                if (!string.IsNullOrWhiteSpace(BasePath) && Directory.Exists(BasePath))
-                {
-                    dialog.SelectedPath = BasePath;
-                }
+                Title = "选择 accd（Access）数据库文件",
+                Filter = "Access数据库 (*.accdb;*.mdb)|*.accdb;*.mdb|所有文件 (*.*)|*.*",
+                CheckFileExists = true,
+            };
+            if (!string.IsNullOrWhiteSpace(BasePath) && File.Exists(BasePath))
+            {
+                dialog.FileName = BasePath;
+            }
 
-                if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                {
-                    BasePath = dialog.SelectedPath;
-                }
+            if (dialog.ShowDialog() == true)
+            {
+                BasePath = dialog.FileName;
             }
         }
 
@@ -155,12 +153,12 @@ namespace SL.MLineDataPrecisionTracking.Client.ViewModel.Control
         {
             if (string.IsNullOrWhiteSpace(BasePath))
             {
-                HandyControl.Controls.MessageBox.Warning("请先选择数据根目录");
+                HandyControl.Controls.MessageBox.Warning("请先选择数据库文件");
                 return;
             }
-            if (!Directory.Exists(BasePath))
+            if (!File.Exists(BasePath))
             {
-                HandyControl.Controls.MessageBox.Warning($"目录不存在: {BasePath}");
+                HandyControl.Controls.MessageBox.Warning($"文件不存在: {BasePath}");
                 return;
             }
 
@@ -172,17 +170,26 @@ namespace SL.MLineDataPrecisionTracking.Client.ViewModel.Control
                     ServiceId = ServiceId,
                     BasePath = BasePath.Trim(),
                     LastOperator = Environment.UserName,
-                    Remark = "客户端目录选择",
+                    Remark = "客户端文件选择",
                 };
 
                 var result = await _deviceCollectionConfigApi.SavePathConfigAsync(config);
-                if (result.IsSuccess)
+                if (!result.IsSuccess)
                 {
-                    HandyControl.Controls.MessageBox.Success("保存成功！");
+                    HandyControl.Controls.MessageBox.Error(result.Message);
+                    return;
+                }
+
+                var restartResult = await _serviceApi.RestartServiceAsync(ServiceId);
+                if (restartResult.IsSuccess)
+                {
+                    HandyControl.Controls.MessageBox.Success("保存成功，「大连振动」服务已自动重启！");
                 }
                 else
                 {
-                    HandyControl.Controls.MessageBox.Error(result.Message);
+                    HandyControl.Controls.MessageBox.Warning(
+                        $"配置已保存，但自动重启服务失败: {restartResult.Message}"
+                    );
                 }
             }
             catch (Exception ex)

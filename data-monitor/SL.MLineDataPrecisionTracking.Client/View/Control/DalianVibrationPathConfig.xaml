@@ -32,8 +32,8 @@
             Grid.Row="1"
             Margin="0,0,0,15"
             Foreground="#666666"
-            TextWrapping="Wrap"
-            Text="请选择振动数据 Excel 所在的根目录。目录结构为：根目录\年-月（如 2026-12）\月-日.xlsx（如 12-1.xlsx）。服务运行时读取当日文件最后一行的第6、7列数据。" />
+            Text="请选择 accd（Access）数据库文件。服务运行时直读该库 DATA 表最后一条数据的有效值与峰值。保存配置后将自动重启「大连振动」服务并生效。"
+            TextWrapping="Wrap" />
 
         <Grid Grid.Row="2" Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
@@ -45,7 +45,7 @@
                 Grid.Column="0"
                 Margin="0,0,10,0"
                 VerticalAlignment="Center"
-                Text="数据根目录：" />
+                Text="数据库文件：" />
             <TextBox
                 Grid.Column="1"
                 Height="28"
@@ -58,7 +58,7 @@
                 Height="28"
                 Margin="10,0,0,0"
                 Command="{Binding BrowseCommand}"
-                Content="选择目录..." />
+                Content="选择文件..." />
         </Grid>
 
         <Border
@@ -69,7 +69,7 @@
             BorderBrush="#DDDDDD"
             BorderThickness="1">
             <TextBlock TextWrapping="Wrap">
-                <Run FontWeight="Bold" Text="今日文件预览：" />
+                <Run FontWeight="Bold" Text="已选文件：" />
                 <Run Text="{Binding PreviewPath, Mode=OneWay}" />
             </TextBlock>
         </Border>
@@ -95,7 +95,7 @@
             Grid.Row="5"
             Margin="0,10,0,0"
             Foreground="#999999"
-            Text="保存后重启「大连振动」服务即可生效。"
+            Text="正在保存配置并自动重启「大连振动」服务，请稍候…"
             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
     </Grid>
 </UserControl>

@@ -1,4 +1,4 @@
-﻿using SL.MLineDataPrecisionTracking.Client.Common;
+using SL.MLineDataPrecisionTracking.Client.Common;
 using SL.MLineDataPrecisionTracking.Client.ViewModel.Control;
 using System.Windows.Controls;
 
@@ -6,7 +6,7 @@ namespace SL.MLineDataPrecisionTracking.Client.View.Control
 {
     /// <summary>
     /// DalianVibrationPathConfig.xaml 的交互逻辑
-    /// 大连振动采集根目录选择
+    /// 大连振动 accd（Access）数据库文件选择
     /// </summary>
     [ViewLinkServerInfoAttribute(
         serverNames: new string[] { "Dalian_Vibration" },
