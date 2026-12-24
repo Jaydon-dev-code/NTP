@@ -570,24 +570,25 @@
                                         IsReadOnly="True" />
                                     <DataGridTextColumn
                                         MinWidth="100"
-                                        Binding="{Binding TorqueValue}"
-                                        Header="ABS反转齿数"
+                                        Binding="{Binding RisingToothCnt}"
+                                        Header="正转齿数"
                                         IsReadOnly="True" />
                                     <DataGridTextColumn
-                                        MinWidth="110"
-                                        Binding="{Binding AbsPeakValue}"
-                                        Header="ABS检测峰值"
+                                        MinWidth="100"
+                                        Binding="{Binding SinglePitchDev}"
+                                        Header="单齿误差"
                                         IsReadOnly="True" />
                                     <DataGridTextColumn
-                                        MinWidth="110"
-                                        Binding="{Binding AbsValleyValue}"
-                                        Header="ABS检测谷值"
+                                        MinWidth="100"
+                                        Binding="{Binding TotalPitchDev}"
+                                        Header="累计误差"
                                         IsReadOnly="True" />
                                     <DataGridTextColumn
-                                        MinWidth="110"
-                                        Binding="{Binding AbsToothCount}"
-                                        Header="ABS检测齿数"
+                                        MinWidth="100"
+                                        Binding="{Binding FallingToothCnt}"
+                                        Header="反转齿数"
                                         IsReadOnly="True" />
+
                                     <DataGridTextColumn
                                         MinWidth="130"
                                         Binding="{Binding SealRingPressPressure}"

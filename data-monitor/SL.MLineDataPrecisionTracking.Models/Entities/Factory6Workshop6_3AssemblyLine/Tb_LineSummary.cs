@@ -271,28 +271,28 @@ namespace SL.MLineDataPrecisionTracking.Models.Entities
         public string EndRunout { get; set; } = "";
 
         /// <summary>
-        /// ABS反转齿数
+        /// 正转齿数
         /// </summary>
-        [SugarColumn(ColumnDescription = "ABS反转齿数")]
-        public string TorqueValue { get; set; } = "";
+        [SugarColumn(ColumnDescription = "正转齿数", DefaultValue = " ")]
+        public string RisingToothCnt { get; set; } = "";
 
         /// <summary>
-        /// ABS检测峰值
+        /// 单齿误差
         /// </summary>
-        [SugarColumn(ColumnDescription = "ABS检测峰值")]
-        public string AbsPeakValue { get; set; } = "";
+        [SugarColumn(ColumnDescription = "单齿误差", DefaultValue = " ")]
+        public string SinglePitchDev { get; set; } = "";
 
         /// <summary>
-        /// ABS检测谷值
+        /// 累计误差
         /// </summary>
-        [SugarColumn(ColumnDescription = "ABS检测谷值")]
-        public string AbsValleyValue { get; set; } = "";
+        [SugarColumn(ColumnDescription = "累计误差", DefaultValue = " ")]
+        public string TotalPitchDev { get; set; } = "";
 
         /// <summary>
-        /// ABS检测齿数
+        /// 反转齿数
         /// </summary>
-        [SugarColumn(ColumnDescription = "ABS检测齿数")]
-        public string AbsToothCount { get; set; } = "";
+        [SugarColumn(ColumnDescription = "反转齿数", DefaultValue = " ")]
+        public string FallingToothCnt { get; set; } = "";
 
         /// <summary>
         /// 密封圈压装压力

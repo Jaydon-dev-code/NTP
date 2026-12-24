@@ -295,28 +295,28 @@ namespace SL.MLineDataPrecisionTracking.Models.Dtos
         public string EndRunout { get; set; }
 
         /// <summary>
-        /// ABS反转齿数
+        /// 正转齿数
         /// </summary>
-        [Description("ABS反转齿数")]
-        public string TorqueValue { get; set; }
+        [Description("正转齿数")]
+        public string RisingToothCnt { get; set; }
 
         /// <summary>
-        /// ABS检测峰值
+        /// 单齿误差
         /// </summary>
-        [Description("ABS检测峰值")]
-        public string AbsPeakValue { get; set; }
+        [Description("单齿误差")]
+        public string SinglePitchDev { get; set; }
 
         /// <summary>
-        /// ABS检测谷值
+        /// 累计误差
         /// </summary>
-        [Description("ABS检测谷值")]
-        public string AbsValleyValue { get; set; }
+        [Description("累计误差")]
+        public string TotalPitchDev { get; set; }
 
         /// <summary>
-        /// ABS检测齿数
+        /// 反转齿数
         /// </summary>
-        [Description("ABS检测齿数")]
-        public string AbsToothCount { get; set; }
+        [Description("反转齿数")]
+        public string FallingToothCnt { get; set; }
 
         /// <summary>
         /// 密封圈压装压力
